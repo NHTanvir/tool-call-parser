@@ -1,0 +1,15 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "tool-call-parser"
+version = "0.1.0"
+description = "tool-call-parser is a zero-dependency Python library that parses raw local LLM output into OpenAI tool_calls."
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.11"
+keywords = ["tool-calling", "function-calling", "local-llm", "qwen", "gemma", "mistral", "gpt-oss", "ollama"]
+
+[project.urls]
+Repository = "https://github.com/NHTanvir/tool-call-parser"
