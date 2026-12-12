@@ -29,6 +29,19 @@ pip install git+https://github.com/NHTanvir/tool-call-parser
 
 Python 3.11+, no dependencies.
 
+## Supported models
+
+| `family` | Models | Text it reads |
+|---|---|---|
+| `hermes` | Qwen 2.5, Qwen 3, Hermes | `<tool_call>{json}</tool_call>` |
+| `qwen3_coder` | Qwen3-Coder, Qwen3.5 | `<function=name><parameter=key>` |
+| `llama3_json` | Llama 3.1 to 3.3 | `{"name": ..., "parameters": ...}` |
+| `mistral` | Mistral, Devstral | `[TOOL_CALLS]name[ARGS]{json}` |
+| `gemma4` | Gemma 4 | `<\|tool_call>call:name{...}<tool_call\|>` |
+| `harmony` | gpt-oss | `<\|channel\|>commentary to=functions.name` |
+
+The family is guessed from the markers. Name it yourself when you know the model: `parse(text, family="gemma4")`. Llama 3 often writes plain JSON with no marker, so always name that one.
+
 ## Quoted text is not a call
 
 A model can write about `<tool_call>` without meaning to call anything, and a web page it reads can contain one. Markers inside code blocks, inline code or the model's reasoning are never turned into calls. The library only parses. It never runs a tool.
