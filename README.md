@@ -42,9 +42,30 @@ Python 3.11+, no dependencies.
 
 The family is guessed from the markers. Name it yourself when you know the model: `parse(text, family="gemma4")`. Llama 3 often writes plain JSON with no marker, so always name that one.
 
+## Pass your tools
+
+```python
+parse(text, tools=tools)
+```
+
+With your OpenAI tool definitions, calls to unknown tools are dropped with a warning, and text such as `"3"` becomes the type your schema asks for. Qwen3-Coder writes every argument as text, so it needs this most.
+
+## Use it from the shell
+
+```bash
+tool-call-parser output.txt --tools tools.json
+some-model | tool-call-parser --family hermes
+```
+
+Exit codes: `0` ok, `1` parsed with warnings, `2` bad input.
+
 ## Quoted text is not a call
 
 A model can write about `<tool_call>` without meaning to call anything, and a web page it reads can contain one. Markers inside code blocks, inline code or the model's reasoning are never turned into calls. The library only parses. It never runs a tool.
+
+## Limits
+
+It reads complete output, not a stream. The formats follow public model templates. A fine-tuned model can write something different.
 
 ## License
 
