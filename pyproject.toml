@@ -11,5 +11,8 @@ license = "MIT"
 requires-python = ">=3.11"
 keywords = ["tool-calling", "function-calling", "local-llm", "qwen", "gemma", "mistral", "gpt-oss", "ollama"]
 
+[project.scripts]
+tool-call-parser = "tool_call_parser.cli:main"
+
 [project.urls]
 Repository = "https://github.com/NHTanvir/tool-call-parser"
