@@ -5,6 +5,7 @@ from dataclasses import dataclass
 from typing import Any
 
 from . import gemma4, harmony, hermes, llama3_json, mistral, qwen3_coder
+from .tools import apply
 
 __version__ = "0.1.0"
 __all__ = ["FAMILIES", "ParseResult", "detect", "parse"]
@@ -47,17 +48,25 @@ def detect(text: str) -> str | None:
     return next((name for name, family in FAMILIES.items() if family.MARKER in text), None)
 
 
-def parse(text: str, family: str = "auto") -> ParseResult:
-    """Parse one complete model output."""
+def parse(text: str, family: str = "auto", tools: list[dict[str, Any]] | None = None) -> ParseResult:
+    """Parse one complete model output.
+
+    With ``tools``, calls to unknown tools are dropped and text arguments are
+    converted to the types in each tool's JSON Schema.
+    """
     if family != "auto" and family not in FAMILIES:
         raise ValueError(f"unknown family {family!r}, expected auto or one of: {', '.join(FAMILIES)}")
     chosen = detect(text) if family == "auto" else family
     parsed = FAMILIES[chosen or "hermes"].parse(text)
+    found, warnings = parsed.calls, parsed.warnings
+    if tools is not None:
+        found, extra = apply(found, tools)
+        warnings = warnings + extra
     calls = []
-    for number, call in enumerate(parsed.calls):
+    for number, call in enumerate(found):
         arguments = call.arguments
         if not isinstance(arguments, str):
             arguments = json.dumps(arguments, ensure_ascii=False)
         function = {"name": call.name, "arguments": arguments}
         calls.append({"id": f"call_{number}", "type": "function", "function": function})
-    return ParseResult(parsed.content, parsed.reasoning, calls, chosen, parsed.warnings)
+    return ParseResult(parsed.content, parsed.reasoning, calls, chosen, warnings)
